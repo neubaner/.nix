@@ -48,7 +48,7 @@ in
 
   # Keep the tmpfiles link stable as the Nix store runtime changes.
   systemd.tmpfiles.rules = [
-    "L /usr/lib/wsl - - - - /etc/hyperv-gpu/runtime"
+    "L+ /usr/lib/wsl - - - - /etc/hyperv-gpu/runtime"
   ];
 
   system.build = {
