@@ -2,7 +2,7 @@
   description = "My NixOS Setup";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -17,7 +17,7 @@
     };
 
     jujutsu = {
-      url = "github:jj-vcs/jj/v0.47.1";
+      url = "github:jj-vcs/jj/v0.48.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
