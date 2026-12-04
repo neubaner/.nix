@@ -20,7 +20,6 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  boot.initrd.systemd.enable = true;
   boot.initrd.systemd.repart.enable = true;
   systemd.repart.partitions."20-root" = {
     Type = "root";
