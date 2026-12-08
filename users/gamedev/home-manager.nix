@@ -190,6 +190,7 @@ in
   catppuccin = {
     flavor = "mocha";
     enable = true;
+    autoEnable = true;
     # Neovim config is not handled by nix
     nvim.enable = false;
     tmux.extraConfig = # tmux
