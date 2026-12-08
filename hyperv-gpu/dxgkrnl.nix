@@ -1,4 +1,10 @@
-{ lib, stdenv, fetchurl, kernel }:
+{
+  lib,
+  stdenv,
+  fetchurl,
+  kernel,
+  kernelModuleMakeFlags,
+}:
 let
   # Preserve the exact source/patch revisions used by the working 6.18 build.
   wslRev = "d504d40ab83839cb61942a812a99d183c42227b9";
@@ -25,14 +31,28 @@ stdenv.mkDerivation {
   ];
 
   nativeBuildInputs = kernel.moduleBuildDependencies;
-  hardeningDisable = [ "pic" "format" ];
+  hardeningDisable = [
+    "pic"
+    "format"
+  ];
   dontConfigure = true;
   dontStrip = true;
+  enableParallelBuilding = true;
+
+  makeFlags = kernelModuleMakeFlags ++ [
+    "-C"
+    "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+    "M=$(PWD)/drivers/hv/dxgkrnl"
+    "INSTALL_MOD_PATH=${placeholder "out"}"
+    "INSTALL_MOD_DIR=extra"
+  ];
+  buildFlags = [ "modules" ];
+  installTargets = [ "modules_install" ];
 
   # Download the upstream archive once, but unpack only the module and its headers.
-  sourceRoot = "source";
   unpackPhase = ''
     runHook preUnpack
+    sourceRoot=source
     mkdir -p "$sourceRoot"
     tar --extract --gzip --file "$src" \
       --directory "$sourceRoot" --strip-components=1 \
@@ -48,28 +68,12 @@ stdenv.mkDerivation {
       --replace-fail 'obj-$(CONFIG_DXGKRNL)' 'obj-m'
     # Kbuild supplies the configured kernel's source/generated header paths.
     cat >> drivers/hv/dxgkrnl/Makefile <<EOF
-
-ccflags-y += -I$PWD/include -D_MAIN_KERNEL_ -include linux/vmalloc.h
-EOF
+    ccflags-y += -I$PWD/include -D_MAIN_KERNEL_ -include linux/vmalloc.h
+    EOF
   '';
 
-  buildPhase = ''
-    runHook preBuild
-    make -C "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build" \
-      M="$PWD/drivers/hv/dxgkrnl" \
-      ARCH=${stdenv.hostPlatform.linuxArch} \
-      CROSS_COMPILE=${stdenv.cc.targetPrefix} \
-      -j"$NIX_BUILD_CORES" modules
-    runHook postBuild
-  '';
-
-  installPhase = ''
-    runHook preInstall
-    install -Dm444 drivers/hv/dxgkrnl/dxgkrnl.ko \
-      "$out/lib/modules/${kernel.modDirVersion}/extra/dxgkrnl.ko"
-    install -Dm444 LICENSES/preferred/GPL-2.0 \
-      "$out/share/licenses/dxgkrnl/GPL-2.0"
-    runHook postInstall
+  postInstall = ''
+    install -Dm444 LICENSES/preferred/GPL-2.0 "$out/share/licenses/dxgkrnl/GPL-2.0"
   '';
 
   meta = {
