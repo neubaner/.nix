@@ -3,6 +3,9 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/publish-cache.yaml':
+        - 'actions/checkout@v6.1.0'
+        - 'cachix/install-nix-action@v31.11.5'
     '.github/workflows/update-flake.yaml':
         - 'actions/checkout@v6.1.0'
         - 'cachix/install-nix-action@v31.11.5'
