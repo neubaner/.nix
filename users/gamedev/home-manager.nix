@@ -41,6 +41,7 @@ in
     pkgs.lua51Packages.lua
     pkgs.lua51Packages.luarocks
     pkgs.tree-sitter
+    pkgs.ols
 
     # UI
     pkgs.dmenu

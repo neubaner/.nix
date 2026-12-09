@@ -55,6 +55,23 @@ let
       pkgs.flyway
       pkgs.grpcurl
       pkgs.terraform
+
+      # LSP
+      pkgs.roslyn-ls
+      pkgs.typescript-language-server
+      pkgs.angular-language-server
+      pkgs.buf
+      pkgs.vscode-html-languageserver
+      pkgs.lua-language-server
+      pkgs.dockerfile-language-server
+      pkgs.yaml-language-server
+      pkgs.phpactor
+      pkgs.terraform-ls
+      pkgs.jdt-language-server
+      pkgs.ols
+
+      # Formatters/linters
+      pkgs.tflint
     ];
   };
   personalProfile =
