@@ -113,11 +113,9 @@ in
       plugins = [
         "git"
         "docker"
-        "github"
         "rust"
         "dotnet"
         "gradle"
-        "github"
         "jj"
         "vi-mode"
         "tmux"

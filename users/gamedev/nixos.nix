@@ -16,4 +16,8 @@
     enable = true;
     libraries = [ pkgs.stdenv.cc.cc.lib ];
   };
+
+  environment.pathsToLink = [
+    "/share/zsh"
+  ];
 }

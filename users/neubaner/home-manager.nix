@@ -46,7 +46,6 @@ in
     pkgs.neovim
     pkgs.lua-language-server
     pkgs.stylua
-    pkgs.jdt-language-server
     pkgs.nil
     pkgs.nixfmt
     pkgs.clang-tools
@@ -165,7 +164,7 @@ in
         };
       };
     };
-    tui = {
+    cli = {
       keybinds = {
         input_newline = "return";
         input_submit = "ctrl+s";
@@ -187,11 +186,9 @@ in
       plugins = [
         "git"
         "docker"
-        "github"
         "rust"
         "dotnet"
         "gradle"
-        "github"
         "jj"
         "vi-mode"
         "tmux"
