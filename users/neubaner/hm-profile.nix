@@ -69,10 +69,59 @@ let
       pkgs.terraform-ls
       pkgs.jdt-language-server
       pkgs.ols
+      pkgs.lemminx
 
       # Formatters/linters
       pkgs.tflint
     ];
+
+    # Used by lemminx in neovim
+    xdg.configFile =
+      let
+        msbuildRev = "refs/tags/v18.12.2";
+        fetchPatchedXsd =
+          {
+            name,
+            url,
+            hash,
+            substitutions ? { },
+          }:
+          pkgs.substitute {
+            src = pkgs.fetchurl {
+              inherit url hash;
+            };
+            substitutions = lib.flatten (
+              lib.mapAttrsToList (from: to: [
+                "--replace-quiet"
+                from
+                to
+              ]) substitutions
+            );
+          };
+        coreXsd = fetchPatchedXsd {
+          name = "Microsoft.Build.Core.xsd";
+          url = "https://raw.githubusercontent.com/dotnet/msbuild/${msbuildRev}/src/MSBuild/MSBuild/Microsoft.Build.Core.xsd";
+          hash = "sha256-7VrOndFpz8OoTXk8qa1wp4SIl3QZmAb8nmx4H8oEw4I=";
+        };
+        commonTypesXsd = fetchPatchedXsd {
+          name = "Microsoft.Build.CommonTypes.xsd";
+          url = "https://raw.githubusercontent.com/dotnet/msbuild/${msbuildRev}/src/MSBuild/MSBuild/Microsoft.Build.CommonTypes.xsd";
+          hash = "sha256-M/6/ObfZ/9BWxy4DGShDUtM99TQlpC8CoJswLW6Wncs=";
+        };
+        buildXsd = fetchPatchedXsd {
+          name = "Microsoft.Build.xsd";
+          url = "https://raw.githubusercontent.com/dotnet/msbuild/${msbuildRev}/src/MSBuild/Microsoft.Build.xsd";
+          hash = "sha256-DnOKeoqBjaGplVKdAQNS6QYM5leGTX/bZvEaq0Pza10=";
+          substitutions = {
+            "MSBuild\\Microsoft.Build.CommonTypes.xsd" = "MSBuild/Microsoft.Build.CommonTypes.xsd";
+          };
+        };
+      in
+      {
+        "xsd/Microsoft.Build.xsd".source = buildXsd;
+        "xsd/MSBuild/Microsoft.Build.Core.xsd".source = coreXsd;
+        "xsd/MSBuild/Microsoft.Build.CommonTypes.xsd".source = commonTypesXsd;
+      };
   };
   personalProfile =
     let
