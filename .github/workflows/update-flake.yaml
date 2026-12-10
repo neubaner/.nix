@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: ${{ github.ref }}
@@ -27,7 +28,7 @@ jobs:
             extra-substituters = ${{ vars.NIX_CACHE_URL }}
             extra-trusted-public-keys = ${{ vars.NIX_CACHE_PUBLIC_KEY }}
 
-      - name: Update and commit flake.lock locally
+      - name: Update and push flake.lock
         shell: bash
         run: |
           nix flake update
@@ -36,8 +37,9 @@ jobs:
             git -c user.name='github-actions[bot]' \
                 -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
                 commit -m 'chore: update flake.lock'
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+            gh workflow run "$PUBLISH_WORKFLOW" --ref "$GITHUB_REF_NAME"
           fi
-
-      - name: Push the lockfile update
-        shell: bash
-        run: git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_WORKFLOW: publish-cache.yaml
