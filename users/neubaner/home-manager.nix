@@ -124,6 +124,7 @@ in
         "--skip-emptied"
       ];
       revset-aliases."needs_rebase()" = "roots(trunk()..) & mutable() & mine()";
+      revsets.git-sign-on-push = "~signed()";
       signing = {
         behavior = "drop";
         backend = "gpg";
@@ -147,15 +148,15 @@ in
     enable = true;
     settings = {
       autoupdate = false;
-      model = "anthropic/claude-opus-5-5";
-      small_model = "anthropic/claude-haiku-5-5";
+      model = "claude-agent/opus";
+      small_model = "claude-agent/haiku";
       default_agent = "plan";
       agent = {
         plan = {
-          model = "anthropic/claude-opus-5-5";
+          model = "claude-agent/opus";
         };
         build = {
-          model = "anthropic/claude-sonnet-5-5";
+          model = "claude-agent/sonnet";
         };
       };
     };
