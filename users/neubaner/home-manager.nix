@@ -13,6 +13,7 @@ let
       ''
         exec ${pkgs.nuget}/bin/nuget restore "$@" -MSBuildPath ${msbuildPath}
       '';
+  dotnetCombined = pkgs.callPackage ./dotnet-combined.nix { };
 in
 {
   imports = [
@@ -68,13 +69,7 @@ in
     pkgs.gcc
     pkgs.gnumake
     pkgs.man-pages
-    (
-      with pkgs.dotnetCorePackages;
-      combinePackages [
-        sdk_8_0
-        sdk_10_0
-      ]
-    )
+    dotnetCombined
     mono-with-msbuild
     pkgs.nuget
     nuget-restore
@@ -93,7 +88,7 @@ in
 
   home.sessionVariables = {
     MANPAGER = "nvim +Man!";
-    DOTNET_ROOT = "${pkgs.dotnetCorePackages.sdk_10_0}/share/dotnet";
+    DOTNET_ROOT = "${dotnetCombined}/share/dotnet";
     EDITOR = "nvim";
   };
 

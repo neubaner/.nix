@@ -57,7 +57,21 @@ let
       pkgs.terraform
 
       # LSP
-      pkgs.roslyn-ls
+      (pkgs.roslyn-ls.overrideAttrs (
+        old:
+        let
+          dotnetCombined = pkgs.callPackage ./dotnet-combined.nix { };
+        in
+        {
+          postFixup = (old.postFixup or "") + ''
+            for bin in $out/bin/*; do
+                wrapProgram "$bin" \
+                    --set DOTNET_ROOT "${dotnetCombined}/share/dotnet" \
+                    --prefix PATH : "${dotnetCombined}/bin"
+            done
+          '';
+        }
+      ))
       pkgs.typescript-language-server
       pkgs.angular-language-server
       pkgs.buf
