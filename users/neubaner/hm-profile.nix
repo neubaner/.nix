@@ -44,6 +44,8 @@ let
       includes = [ { path = config.sops.templates.git-config.path; } ];
     };
 
+    services.ssh-agent.enable = true;
+
     services.gpg-agent = {
       enable = true;
       enableSshSupport = false;

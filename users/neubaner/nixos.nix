@@ -17,6 +17,8 @@
     libraries = [ pkgs.stdenv.cc.cc.lib ];
   };
 
+  programs.ssh.startAgent = true;
+
   environment.pathsToLink = [
     "/share/zsh"
   ];
