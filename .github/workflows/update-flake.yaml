@@ -20,7 +20,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/create-github-app-token@v3.4.0
+        id: bot-token
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+
       - uses: actions/checkout@v6.1.0
+        with:
+          token: ${{ steps.bot-token.outputs.token }}
 
       - uses: cachix/install-nix-action@v31.11.5
         with:
@@ -34,12 +43,10 @@ jobs:
           nix flake update
           git add -- flake.lock
           if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' \
-                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            git -c user.name='neubaner-bot[bot]' \
+                -c user.email='369022999+neubaner-bot[bot]@users.noreply.github.com' \
                 commit -m 'chore: update flake.lock'
             git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
-            gh workflow run "$PUBLISH_WORKFLOW" --ref "$GITHUB_REF_NAME"
           fi
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PUBLISH_WORKFLOW: publish-cache.yaml
+          GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
