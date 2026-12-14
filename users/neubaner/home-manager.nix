@@ -166,8 +166,8 @@ in
     };
     cli = {
       keybinds = {
-        input_newline = "return";
-        input_submit = "ctrl+s";
+        "input.newline" = "return";
+        "input.submit" = "ctrl+s";
       };
     };
   };
@@ -268,6 +268,8 @@ in
     enable = true;
     nix-direnv.enable = true;
   };
+
+  programs.nh.enable = true;
 
   catppuccin = {
     flavor = "mocha";

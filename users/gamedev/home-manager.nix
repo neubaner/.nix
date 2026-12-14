@@ -228,6 +228,8 @@ in
     configPath = "${config.xdg.configHome}/mozilla/firefox";
   };
 
+  programs.nh.enable = true;
+
   programs.home-manager.enable = true;
 
   xresources.properties = {
