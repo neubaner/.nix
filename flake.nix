@@ -54,11 +54,13 @@
         (
           final: prev:
           let
-            unstable = inputs.nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system};
+            unstable = import inputs.nixpkgs-unstable {
+              inherit (prev.stdenv.hostPlatform) system;
+              inherit (prev) config;
+            };
           in
           {
-            opencode = unstable.opencode;
-            godot = unstable.godot;
+            inherit (unstable) opencode godot claude-code;
           }
         )
       ];

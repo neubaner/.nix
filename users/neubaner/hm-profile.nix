@@ -55,6 +55,7 @@ let
       pkgs.flyway
       pkgs.grpcurl
       pkgs.terraform
+      pkgs.claude-code
 
       # LSP
       (pkgs.roslyn-ls.overrideAttrs (
